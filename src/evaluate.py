@@ -7,6 +7,7 @@ Usage: python src/evaluate.py --tag full --models yolo11n yolo11s [--domains tac
 """
 import argparse
 import contextlib
+import glob
 import io
 import json
 import os
@@ -190,7 +191,25 @@ def main():
         rep = os.path.join(data_root(a.tag), d, "prepare_report.json")
         if os.path.exists(rep):
             data[d] = json.load(open(rep))
+    for d in data:
+        sides = []
+        for s in ("train", "val", "test"):
+            c = json.load(open(os.path.join(data_root(a.tag), d, f"{s}_coco.json")))
+            sides += [float(np.sqrt(x["bbox"][2] * x["bbox"][3])) for x in c["annotations"]]
+        data[d]["median_box_side_px"] = float(np.median(sides))
+    taco_rep = os.path.join(ROOT, "data", "raw", "taco", "images", "download_report.json")
+    if "taco" in data and os.path.exists(taco_rep):
+        rep = json.load(open(taco_rep))
+        anns = json.load(open(os.path.join(ROOT, "data", "raw", "taco_repo", "data", "annotations.json")))
+        n640 = sum(1 for im in anns["images"] if im.get("flickr_640_url"))
+        data["taco"]["download"] = {"total": rep["total"], "missing": rep["missing"],
+                                    "flickr_640_rendition": n640, "original_file": rep["total"] - n640}
     res["data"] = data
+    train = {}
+    for meta in sorted(glob.glob(os.path.join(ROOT, "runs", a.tag, "*", "train_meta.json"))):
+        m = json.load(open(meta))
+        train[f"{m['model']}_{m['domain']}"] = m
+    res["training"] = {"runs": train, "total_hours": sum(m["train_seconds"] for m in train.values()) / 3600}
     gt = {(d, s): load_gt(a.tag, d, s) for d in a.domains for s in ("val", "test")}
     max_ap_gap = 0.0
     max_ece_gap = 0.0

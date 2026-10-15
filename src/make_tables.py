@@ -14,7 +14,7 @@ from make_figures import NAMES, MODEL_NAMES, headline
 from resultsio import load_results, ROOT
 
 DOMAINS = ["taco", "uavvaste", "zerowaste"]
-LICENSES = {"taco": "CC BY 4.0$^\\dagger$", "uavvaste": "CC BY 4.0", "zerowaste": "CC BY 4.0"}
+LICENSES = {"taco": "Per image$^\\dagger$", "uavvaste": "CC BY 4.0", "zerowaste": "CC BY 4.0"}
 SETTING = {"taco": "Street litter, handheld", "uavvaste": "Aerial (UAV)", "zerowaste": "Sorting conveyor"}
 METHODS = [("none", "None (source threshold)"), ("source_temperature", "Source TS"),
            ("source_logistic_box", "Source box-logistic"), ("target_temperature", "Target TS (50 img)"),
@@ -33,6 +33,10 @@ def macro_name(*parts):
     """LaTeX macro names may only contain letters."""
     digits = {"0": "Zero", "1": "One", "2": "Two", "3": "Three", "4": "Four", "5": "Five", "6": "Six",
               "7": "Seven", "8": "Eight", "9": "Nine"}
+    short = {"yolo11n": "nano", "yolo11s": "small", "uavvaste": "uav", "zerowaste": "zw",
+             "source_temperature": "srcTs", "source_logistic_box": "srcLb",
+             "target_temperature": "tgtTs", "target_logistic_box": "tgtLb"}
+    parts = [short.get(p, p) for p in parts]
     s = "".join(p[:1].upper() + p[1:] for p in parts)
     s = "".join(digits.get(c, c) for c in s)
     return "\\" + "".join(c for c in s if c.isalpha())
@@ -246,9 +250,11 @@ def table_cost(res, M):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="full")
+    ap.add_argument("--out", default=None)
     a = ap.parse_args()
     res = load_results(a.tag)
     out = os.path.join(ROOT, "paper", "tables") if a.tag == "full" else os.path.join(ROOT, "results", a.tag, "tables")
+    out = a.out or out
     os.makedirs(out, exist_ok=True)
     M = Macros()
     model, s, t = headline(res)
@@ -257,6 +263,20 @@ def main():
     tables = {"tab_data.tex": table_data(res, M), "tab_matrix.tex": table_matrix(res, M),
               "tab_calibration.tex": table_calibration(res, M), "tab_threshold.tex": table_threshold(res, M, model),
               "tab_recal.tex": table_recal(res, M), "tab_cost.tex": table_cost(res, M)}
+    for d, meta in res.get("data", {}).items():
+        if "median_box_side_px" in meta:
+            M.add(f"{meta['median_box_side_px']:.0f}", d, "boxSide")
+    dl = res.get("data", {}).get("taco", {}).get("download")
+    if dl:
+        M.add(str(dl["flickr_640_rendition"]), "taco", "sixforty")
+        M.add(str(dl["original_file"]), "taco", "originals")
+        M.add(str(dl["missing"]), "taco", "missing")
+    if "training" in res:
+        M.add(f"{res['training']['total_hours']:.1f}", "trainHours")
+    if "checks" in res:
+        gap = res["checks"]["max_abs_ap50_own_vs_pycocotools"]
+        exp = int(np.ceil(np.log10(gap))) if gap > 0 else -15
+        M.add(f"$10^{{{exp}}}$", "apCheck")  # upper bound on the largest absolute AP50 difference
     for k in ("bootstrap_resamples", "n_target_images", "target_draws"):
         if k in res.get("protocol", {}):
             M.add(str(res["protocol"][k]), k.replace("_", " ").title().replace(" ", ""))

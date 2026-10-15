@@ -1,0 +1,45 @@
+% WACV 2027 author kit (official, wacv.thecvf.com/static/wacv-2027-author-kit-template.zip)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE
+\usepackage[review,datasets]{wacv}      % REVIEW version, Evaluations & Datasets track
+
+\input{preamble}
+\usepackage{booktabs}
+\usepackage[table]{xcolor}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+
+\definecolor{wacvblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=wacvblue]{hyperref}
+
+%%%%%%%%% PAPER ID  - UPDATE WITH THE OPENREVIEW SUBMISSION NUMBER
+\def\wacvPaperID{*****}
+\def\confName{WACV}
+\def\confYear{2027}
+
+\input{tables/numbers}
+\input{placeholders}
+
+\title{Accurate Is Not Reliable: Calibration and Alert-Threshold Transfer\\of Edge Waste Detectors Across Domains}
+
+\author{Anonymous WACV submission\\
+Paper ID \wacvPaperID}
+
+\begin{document}
+\maketitle
+\input{sections/0_abstract}
+\input{sections/1_intro}
+\input{sections/2_related}
+\input{sections/3_setup}
+\input{sections/4_results}
+\input{sections/5_discussion}
+\input{sections/6_limitations}
+\input{sections/7_conclusion}
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{refs}
+}
+\end{document}

@@ -40,7 +40,7 @@ def pairs(res, model):
 def fig_reliability(res, out):
     model, s, t = headline(res)
     rel = res["reliability"][model][s]
-    fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.85), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.95), sharey=True)
     for ax, tgt, title in [(axes[0], s, "In-domain"), (axes[1], t, "Cross-domain")]:
         r = rel[tgt]["none"]
         cnt = np.array(r["count"], float)
@@ -52,15 +52,15 @@ def fig_reliability(res, out):
                edgecolor=ORANGE, hatch="////", linewidth=0.6, label="Gap to confidence")
         ax.plot([0, 1], [0, 1], color=MUTED, lw=0.8, ls="--")
         d = res["calibration"][model][s][tgt]["none"]["dece"]
-        ax.set_title(f"{title}: {NAMES[s]}$\\rightarrow${NAMES[tgt]}\nD-ECE {d:.3f}", fontsize=7.5, color=INK)
+        ax.set_title(f"{title}, test on {NAMES[tgt]}\nD-ECE {d:.3f}", fontsize=7, color=INK)
         ax.set_xlim(0, 1); ax.set_ylim(0, 1)
         ax.set_xlabel("Confidence")
         ax.grid(axis="y", color=GRID, lw=0.5)
         ax.set_axisbelow(True)
-    axes[0].set_ylabel("Precision (IoU 0.5)")
+    axes[0].set_ylabel("Precision")
     axes[1].legend(loc="upper left", fontsize=6.5, handlelength=1.2)
     fig.tight_layout(pad=0.3, w_pad=0.6)
-    fig.savefig(os.path.join(out, "fig_reliability.pdf"))
+    fig.savefig(os.path.join(out, "fig_reliability.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 
@@ -85,7 +85,7 @@ def fig_acc_vs_cal(res, out):
     ax.set_xlim(left=0); ax.set_ylim(bottom=0)
     ax.legend(fontsize=6.5, loc="best", handletextpad=0.2)
     fig.tight_layout(pad=0.3)
-    fig.savefig(os.path.join(out, "fig_acc_vs_cal.pdf"))
+    fig.savefig(os.path.join(out, "fig_acc_vs_cal.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 
@@ -107,6 +107,10 @@ def fig_threshold(res, out):
             vals = [np.nan if v is None else v for v in vals]
             ax.bar(x + (k - 1) * w, vals, width=w - 0.03, color=col if not hatch else "white",
                    edgecolor=col, hatch=hatch, linewidth=0.8, label=name)
+            if metric == "precision":  # precision is undefined when the threshold raises no alerts
+                for xi, v in zip(x + (k - 1) * w, vals):
+                    if not np.isfinite(v):
+                        ax.text(xi, 0.02, "n/a", rotation=90, ha="center", va="bottom", fontsize=5.5, color=MUTED)
         if metric == "precision":
             ax.axhline(0.9, color=INK, lw=0.8, ls="--")
             ax.text(len(cross) - 0.5, 0.91, "target 0.90", ha="right", va="bottom", fontsize=6.5, color=INK)
@@ -118,7 +122,7 @@ def fig_threshold(res, out):
     axes[1].set_xticklabels([f"{abbrev[s]}$\\rightarrow${abbrev[t]}" for s, t in cross])
     axes[0].legend(fontsize=6.5, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0), handlelength=1.2)
     fig.tight_layout(pad=0.3, h_pad=0.4)
-    fig.savefig(os.path.join(out, "fig_threshold.pdf"))
+    fig.savefig(os.path.join(out, "fig_threshold.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 

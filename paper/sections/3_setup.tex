@@ -1,0 +1,45 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Domains and data}
+We use three public datasets that differ in viewpoint, background, and object scale (\cref{tab:data}).
+\textbf{TACO}~\cite{proenca2020taco} contains handheld photographs of litter in diverse environments, from streets to beaches.
+\textbf{UAVVaste}~\cite{kraft2021uavvaste} contains low-altitude aerial images of litter.
+\textbf{ZeroWaste-f}~\cite{bashkirova2022zerowaste} contains frames from a conveyor belt in a material recovery facility, where objects overlap on a cluttered background.
+Object scale differs sharply: after resizing to 640 pixels, the median box side is \TacoBoxSide{} pixels in TACO, \UavBoxSide{} in UAVVaste, and \ZwBoxSide{} in ZeroWaste-f.
+
+\paragraph{Class merging.}
+We map every annotated category to a single ``waste'' class. This is the natural target of an alert system (``is there waste here?'') and makes the three label spaces comparable. The merge does not make the label definitions identical: ZeroWaste-f annotates only cardboard, soft plastic, rigid plastic, and metal, so paper on the belt is background, while the same object on a street would be litter in TACO. Part of any cross-domain error is therefore a change in what counts as positive, and we report it as part of the shift a deployed system would face.
+
+\paragraph{Splits.}
+We use the official train/val/test splits of ZeroWaste-f and UAVVaste. TACO has no official split, so we draw a fixed 70/10/20 split with seed 0; all split files are released with our code. Test sets are never used to fit anything: checkpoint selection, calibration maps, and alert thresholds use validation data only.
+
+\paragraph{Acquisition and preprocessing.}
+UAVVaste and ZeroWaste-f were downloaded from their Zenodo records. TACO images are hosted on Flickr; full-resolution requests were rate-limited, so we fetched the 640-pixel rendition that Flickr serves for \TacoSixforty{} of the \TacoImages{} images and the original file for the remaining \TacoOriginals{}. All \TacoImages{} TACO images were obtained (\TacoMissing{} missing). We rotate TACO images according to their EXIF orientation, which is the frame in which TACO boxes are defined, and resize every image of every domain once so that its longer side is 640 pixels, rescaling the boxes accordingly. Training and evaluation therefore see the same pixels.
+
+\begin{table}[t]
+\centering
+\caption{Domains after class merging. Image counts are train / val / test; boxes are summed over splits. $^\dagger$TACO states licenses per image in its annotation file (CC, ODbL via OpenLitterMap, or unspecified); its code is MIT-licensed.}
+\label{tab:data}
+\resizebox{\columnwidth}{!}{\input{tables/tab_data}}
+\end{table}
+
+\subsection{Detectors and training}
+We fine-tune COCO-pretrained~\cite{lin2014coco} YOLO11n and YOLO11s~\cite{jocher2024yolo11}, the two smallest variants in the family and the ones sized for edge devices. Each model is trained separately on each domain for 35 epochs at 640 pixels with batch size 32 and seed 0, using the library defaults otherwise (AdamW with learning rate 0.002 as selected automatically by Ultralytics for a single class, mosaic augmentation disabled for the last 10 epochs). The checkpoint with the best source-validation fitness (the Ultralytics default criterion) is kept. The six training runs together took \TrainHours{} GPU hours on one \GpuName{}.
+
+\subsection{Metrics}
+\paragraph{Accuracy.} We report COCO mAP@50 and mAP@50--95 computed with \texttt{pycocotools} on each test set. Predictions are kept down to confidence 0.001 after non-maximum suppression at IoU 0.7.
+
+\paragraph{Calibration (D-ECE).} Following K{\"u}ppers~\etal~\cite{kuppers2020multivariate}, a detection is correct if it matches a ground-truth box. Within each image we visit detections in descending confidence and match each to the unmatched ground-truth box of highest IoU if that IoU is at least 0.5. We keep detections with confidence $\ge 0.1$, partition them into $B=10$ equal-width confidence bins, and compute
+\begin{equation}
+\mathrm{D\text{-}ECE} = \sum_{b=1}^{B} \frac{|\mathcal{B}_b|}{N} \left| \mathrm{prec}(\mathcal{B}_b) - \mathrm{conf}(\mathcal{B}_b) \right|,
+\end{equation}
+where $\mathrm{prec}(\mathcal{B}_b)$ is the fraction of matched detections in bin $b$, $\mathrm{conf}(\mathcal{B}_b)$ is their mean confidence, and $N$ is the number of detections. We use the confidence-only variant implemented in \texttt{netcal}. D-ECE measures whether a score of $0.8$ means that 80\% of such detections are real waste, which is what an alert rule implicitly assumes.
+
+\paragraph{Alert-threshold transfer.} An alert system needs one number: the confidence above which it raises an alert. We choose it the way a practitioner would, on the source domain's validation set: $\tau$ is the lowest confidence at which the precision of all detections scoring $\ge\tau$ reaches 90\%. This is the highest-recall operating point that meets the precision target. We then apply $\tau$ unchanged to each target test set and report precision, recall, F1, and false alarms per 100 images (unmatched detections above $\tau$). The in-domain row (source equals target) shows how well the rule generalizes without any domain change.
+
+\paragraph{Recalibration.} We test two post-hoc maps. Temperature scaling (TS)~\cite{guo2017calibration} rescales the logit of each confidence by a scalar $T$ fit by negative log-likelihood on matched validation detections; it is monotone, so it cannot change which detections pass a threshold chosen on the same data. Box-logistic calibration~\cite{kuppers2020multivariate} fits a logistic model on the confidence and the normalized box center and size (\texttt{netcal} \texttt{LogisticCalibration}), so it can reorder detections. Each map is fit in two ways. \emph{Source} calibration uses the source validation set, as is standard. \emph{Target} calibration uses \NTargetImages{} labeled images drawn at random from the target validation set, a small labeling effort for a new site; the alert threshold is then re-selected on those same images in the calibrated score space. We repeat the target draw \TargetDraws{} times and report the mean.
+
+\paragraph{Uncertainty.} We report 95\% percentile bootstrap intervals with \BootstrapResamples{} resamples of test images (seed 0) for mAP@50, D-ECE, and threshold-transfer F1. Our mAP@50 bootstrap reimplements COCO matching and 101-point interpolation and agrees with \texttt{pycocotools} on the full test sets to within \ApCheck{}. These intervals capture test-set sampling variation only; each model is trained once.
+
+\paragraph{Deployment cost.} We measure network latency at batch size 1 on a $640\times640$ input in FP32 after Conv-BN fusion, as the median of 200 runs after 50 warm-up runs, together with end-to-end latency of the Ultralytics predictor on a real image (preprocessing, network, and NMS), peak GPU memory (\texttt{torch.cuda.max\_memory\_allocated}), parameters, and GFLOPs, on a \GpuName{}.

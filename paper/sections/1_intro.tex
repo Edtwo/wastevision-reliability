@@ -1,0 +1,25 @@
+\section{Introduction}
+\label{sec:intro}
+
+Automated waste monitoring systems, from littering and illegal dumping alerts on fixed cameras to drones surveying open land and cameras on sorting lines, share one design decision. A detector produces boxes with confidence scores, and the system acts on every box above a threshold. A natural way to set that threshold is on validation data from the sites available during development, so that alerts reach an acceptable precision, and then to install the same model and threshold at new sites. Whether this works depends on a property that accuracy benchmarks do not measure: whether a confidence of $0.9$ still means roughly nine real detections in ten after the visual domain has changed.
+
+Waste detection work, including recent lightweight detectors built for edge hardware~\cite{tran2026trashdet}, reports mAP on test data drawn from the training distribution~\cite{proenca2020taco,kraft2021uavvaste,bashkirova2022zerowaste,majchrowska2022waste}. mAP is threshold-free and rank-based, so it is blind to a detector whose scores are uniformly too high or too low. Calibration research has shown that classifier calibration deteriorates under dataset shift~\cite{ovadia2019trust}, that detector miscalibration depends on box position and size~\cite{kuppers2020multivariate}, and that detectors are miscalibrated under domain shift~\cite{munir2022towards}, but these studies use generic benchmarks and calibration error, not the operating quantity a monitoring system depends on. For waste monitoring we are not aware of a measurement of how far an alert threshold drifts when a camera moves to a new kind of scene, and of what it costs to correct.
+
+We measure this directly. We fine-tune two edge-sized detectors, YOLO11n and YOLO11s~\cite{jocher2024yolo11}, on three public waste domains that a monitoring deployment could plausibly face: street litter (TACO~\cite{proenca2020taco}), aerial survey (UAVVaste~\cite{kraft2021uavvaste}), and a sorting conveyor (ZeroWaste-f~\cite{bashkirova2022zerowaste}). For every train/test pair we report accuracy, detection calibration (D-ECE~\cite{kuppers2020multivariate}), and the precision, recall, and false-alarm rate obtained when a threshold chosen for 90\% precision on the source domain is reused unchanged on the target domain. \Cref{fig:teaser} shows the core observation on the pair where calibration degrades most.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_reliability.pdf}
+\caption{Reliability of \HeadModel{} trained on \HeadSrc{}, evaluated in-domain (left) and on \HeadTgt{} (right), the cross-domain pair with the highest D-ECE. Bars show the precision of detections in each confidence bin (bins with fewer than 20 detections hidden); hatched segments show the gap to the bin's mean confidence. A perfectly calibrated detector follows the dashed diagonal.}
+\label{fig:teaser}
+\end{figure}
+
+\INTROFINDINGS
+
+Our contributions are:
+\begin{itemize}
+\item \CONTRIBONE
+\item \CONTRIBTWO
+\item \CONTRIBTHREE
+\end{itemize}
+Code, split files, raw predictions, and the scripts that generate every table and figure from a single results file will be released.
