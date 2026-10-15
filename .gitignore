@@ -13,3 +13,7 @@ paper/*.blg
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
+paper/kit_reference/main.*
+!paper/kit_reference/main.tex
+!paper/kit_reference/main.bib
+!paper/kit_reference/main.pdf
