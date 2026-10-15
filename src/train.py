@@ -20,17 +20,19 @@ def main():
     ap.add_argument("--epochs", type=int, required=True)
     ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
     tag = "smoke" if a.smoke else "full"
+    run = a.model if a.seed == 0 else f"{a.model}-seed{a.seed}"
     cfg = os.path.join(ROOT, "configs", f"{a.domain}{'_smoke' if a.smoke else ''}.yaml")
     t0 = time.time()
     model = YOLO(f"{a.model}.pt")
-    model.train(data=cfg, epochs=a.epochs, imgsz=640, batch=a.batch, seed=0, deterministic=True,
-                project=os.path.join(ROOT, "runs", tag), name=f"{a.model}_{a.domain}", exist_ok=True,
+    model.train(data=cfg, epochs=a.epochs, imgsz=640, batch=a.batch, seed=a.seed, deterministic=True,
+                project=os.path.join(ROOT, "runs", tag), name=f"{run}_{a.domain}", exist_ok=True,
                 workers=8, cache="ram", plots=False, verbose=False, single_cls=True)
-    meta = {"model": a.model, "domain": a.domain, "epochs": a.epochs, "batch": a.batch, "imgsz": 640,
-            "seed": 0, "train_seconds": round(time.time() - t0, 1)}
-    out = os.path.join(ROOT, "runs", tag, f"{a.model}_{a.domain}", "train_meta.json")
+    meta = {"model": run, "domain": a.domain, "epochs": a.epochs, "batch": a.batch, "imgsz": 640,
+            "seed": a.seed, "train_seconds": round(time.time() - t0, 1)}
+    out = os.path.join(ROOT, "runs", tag, f"{run}_{a.domain}", "train_meta.json")
     json.dump(meta, open(out, "w"), indent=1)
     print(json.dumps(meta), flush=True)
 

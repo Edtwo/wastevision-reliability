@@ -168,6 +168,8 @@ def summarize_draws(draws, keys):
     ok = [d for d in draws if "error" not in d]
     out = dict(ok[0]) if ok else {"error": draws[0].get("error")}
     out["n_draws"] = len(ok)
+    if ok and "reachable" in ok[0]:
+        out["reachable_rate"] = float(np.mean([bool(d["reachable"]) for d in ok]))
     for k in keys:
         v = np.array([d[k] for d in ok if d.get(k) is not None], float)
         v = v[np.isfinite(v)]
@@ -183,6 +185,7 @@ def main():
     ap.add_argument("--models", nargs="+", default=["yolo11n", "yolo11s"])
     ap.add_argument("--domains", nargs="+", default=["taco", "uavvaste", "zerowaste"])
     ap.add_argument("--boot", type=int, default=bs.B)
+    ap.add_argument("--results-tag", default=None, help="write to results/<results-tag>/ (default: same as --tag)")
     a = ap.parse_args()
     t0 = time.time()
     res = {"matrix": {}, "calibration": {}, "threshold": {}, "reliability": {}, "checks": {}}
@@ -208,7 +211,8 @@ def main():
     train = {}
     for meta in sorted(glob.glob(os.path.join(ROOT, "runs", a.tag, "*", "train_meta.json"))):
         m = json.load(open(meta))
-        train[f"{m['model']}_{m['domain']}"] = m
+        if m["model"] in a.models:
+            train[f"{m['model']}_{m['domain']}"] = m
     res["training"] = {"runs": train, "total_hours": sum(m["train_seconds"] for m in train.values()) / 3600}
     gt = {(d, s): load_gt(a.tag, d, s) for d in a.domains for s in ("val", "test")}
     max_ap_gap = 0.0
@@ -216,8 +220,9 @@ def main():
     for model in a.models:
         for src in a.domains:
             w = os.path.join(ROOT, "runs", a.tag, f"{model}_{src}", "weights", "best.pt")
-            if not os.path.exists(w):
-                print(f"skip {model}_{src}: no weights", flush=True)
+            done = os.path.join(ROOT, "runs", a.tag, f"{model}_{src}", "train_meta.json")
+            if not os.path.exists(w) or not os.path.exists(done):  # train_meta.json marks a finished run
+                print(f"skip {model}_{src}: training not finished", flush=True)
                 continue
             pis = {}
             for tgt in a.domains:
@@ -248,7 +253,7 @@ def main():
                        "dece_bins": cal.BINS, "target_precision": tt.TARGET_PRECISION, "n_target_images": N_TARGET,
                        "target_draws": TARGET_DRAWS, "bootstrap_resamples": a.boot, "bootstrap_seed": bs.SEED,
                        "predict_conf": 0.001, "predict_nms_iou": 0.7, "imgsz": 640}
-    update_results(a.tag, res)
+    update_results(a.results_tag or a.tag, res)
     print(f"done in {time.time() - t0:.0f}s; checks {res['checks']}", flush=True)
 
 

@@ -1,1 +1,73 @@
-\TODO{4 results}
+\section{Results}
+\label{sec:results}
+
+\subsection{Accuracy across domains}
+\Cref{tab:matrix} gives the full train/test matrix. In-domain, YOLO11n reaches a mean mAP@50 of \NanoMapInMean{} and YOLO11s \SmallMapInMean{}; across the six cross-domain pairs the means fall to \NanoMapCrossMean{} and \SmallMapCrossMean{}. The drop is uneven. \RESACCURACY{}
+
+\begin{table*}[t]
+\centering
+\caption{Accuracy: mAP@50 / mAP@50--95 (\%) on each test set, with the 95\% bootstrap interval of mAP@50 in brackets. Rows give the training domain; bold cells are in-domain.}
+\label{tab:matrix}
+\small
+\input{tables/tab_matrix}
+\end{table*}
+
+\subsection{Calibration under shift}
+\Cref{tab:calibration} reports D-ECE before any recalibration. Averaged over pairs, cross-domain D-ECE is \NanoDeceRatio{}$\times$ the in-domain value for YOLO11n (\NanoDeceCrossMean{} vs.\ \NanoDeceInMean{}) and \SmallDeceRatio{}$\times$ for YOLO11s (\SmallDeceCrossMean{} vs.\ \SmallDeceInMean{}). \Cref{fig:acc_vs_cal} plots every pair in the accuracy--calibration plane. \RESCALIBRATION{}
+
+The clearest case is \HeadModel{} trained on \HeadSrc{} and tested on \HeadTgt{} (\cref{fig:teaser}). Its mAP@50 on \HeadTgt{} (\HeadCrossMap{}) matches its in-domain value (\HeadInMap{}), so an accuracy check at the new site would pass. Its D-ECE, however, rises from \HeadInDece{} to \HeadCrossDece{}, a \HeadDeceRatio{}-fold increase, because confidences on the new domain no longer track the probability that a detection is real.
+
+\begin{table*}[t]
+\centering
+\caption{Calibration: D-ECE (lower is better) on each test set before recalibration, with 95\% bootstrap intervals. Rows give the training domain; bold cells are in-domain.}
+\label{tab:calibration}
+\small
+\input{tables/tab_calibration}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_acc_vs_cal.pdf}
+\caption{Accuracy and calibration of every train/test pair for both models. Cross-domain pairs (orange) can keep high mAP@50 while their D-ECE is several times the in-domain level.}
+\label{fig:acc_vs_cal}
+\end{figure}
+
+\subsection{Alert-threshold transfer}
+\Cref{tab:threshold} applies, for \HeadModel{}, the threshold that reached 90\% precision on source validation data to every test set. In-domain the rule works: precision on the unseen test set stays close to the target. Across domains, precision falls below 90\% in \NanoNCrossBelowTarget{} of \NanoNCross{} pairs, and false alarms rise from \NanoFaInMean{} to \NanoFaCrossMean{} per 100 images on average. \RESTHRESHOLD{}
+
+The failure is not always more false alarms. On \HeadSrc{}$\rightarrow$\HeadTgt{}, where accuracy is preserved, precision stays at \HeadCrossPrec{}\% but recall drops from \HeadInRec{}\% in-domain to \HeadCrossRec{}\%: the detector became underconfident, so the inherited threshold now suppresses \HeadRecDrop{}\% of the true detections it would have kept in-domain. A fixed threshold can therefore fail in either direction, and mAP alone does not reveal which one occurs.
+
+\begin{table}[t]
+\centering
+\caption{Threshold transfer for \HeadModel{}. $\tau$ is chosen for 90\% precision on source validation data and applied unchanged. Precision, recall, F1 in \%; FA/100 = false alarms per 100 images. Shaded rows are in-domain. $^*$90\% was not reachable on source validation.}
+\label{tab:threshold}
+\resizebox{\columnwidth}{!}{\input{tables/tab_threshold}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{../figures/fig_threshold.pdf}
+\caption{Precision and recall of \HeadModel{} on each cross-domain pair (T: TACO, U: UAVVaste, Z: ZeroWaste-f) with the source threshold, after source temperature scaling, and after target recalibration with 50 labeled images (mean of five draws). n/a: the threshold raised no alerts.}
+\label{fig:threshold}
+\end{figure}
+
+\subsection{Recalibration}
+\Cref{tab:recal} averages the six cross-domain pairs for each recalibration strategy. \RESRECAL{}
+
+\begin{table*}[t]
+\centering
+\caption{Recalibration, averaged over the six cross-domain pairs. Source maps are fit on source validation data; target maps on 50 labeled target validation images (mean of five random draws), with the alert threshold re-selected on those images. Precision, recall, F1 in \%. Meet: pairs whose test precision reaches 90\%. Flag: pairs (mean over draws) where the fitting set itself shows that no threshold reaches 90\%, so the system can report that the target is infeasible instead of silently missing it. Precision averages only pairs that raised alerts.}
+\label{tab:recal}
+\small
+\input{tables/tab_recal}
+\end{table*}
+
+\subsection{Deployment cost}
+\Cref{tab:cost} lists the cost of both detectors on a \GpuName{}. \RESCOST{}
+
+\begin{table}[t]
+\centering
+\caption{Cost at 640$\times$640, FP32. Lat.: network latency at batch 1; E2E: Ultralytics predictor including preprocessing and NMS; img/s at batch 32; Mem.: peak allocated GPU memory at batch 1. mAP@50 (\%) averaged over in-domain and cross-domain pairs.}
+\label{tab:cost}
+\resizebox{\columnwidth}{!}{\input{tables/tab_cost}}
+\end{table}

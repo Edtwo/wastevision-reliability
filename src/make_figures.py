@@ -25,10 +25,14 @@ plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.edgecolor": M
 
 
 def headline(res):
-    """Headline model (smallest available) and its in-domain vs worst cross-domain D-ECE pair."""
-    model = "yolo11n" if "yolo11n" in res["calibration"] else sorted(res["calibration"])[0]
-    cal = res["calibration"][model]
-    cross = [(cal[s][t]["none"]["dece"], s, t) for s in cal for t in cal[s] if s != t]
+    """Headline model (smallest available) and the cross-domain pair that best preserves accuracy.
+
+    The pair maximizes target mAP@50 relative to the source model's in-domain mAP@50, i.e. the
+    transfer a practitioner would judge most successful from accuracy alone.
+    """
+    model = "yolo11n" if "yolo11n" in res["matrix"] else sorted(res["matrix"])[0]
+    mx = res["matrix"][model]
+    cross = [(mx[s][t]["map50"] / mx[s][s]["map50"], s, t) for s in mx for t in mx[s] if s != t]
     _, s, t = max(cross)
     return model, s, t
 

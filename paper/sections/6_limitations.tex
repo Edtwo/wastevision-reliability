@@ -1,1 +1,12 @@
-\TODO{6 limitations}
+\section{Limitations}
+\label{sec:limitations}
+
+\paragraph{Class-agnostic labels.} We merge all categories into one ``waste'' class. This matches a binary alert, but it hides category-level calibration, and the merged class is not defined identically across datasets (ZeroWaste-f treats paper as background). Some of the measured shift is therefore label shift rather than appearance shift, and we cannot separate the two with these data.
+
+\paragraph{Three domains.} The domains differ in viewpoint, scale, and background all at once, so a pairwise result says which deployment change hurts, not which factor causes it. Three domains give six cross-domain pairs, which can show whether effects are consistent in direction but not model how calibration error grows with any measured notion of shift.
+
+\paragraph{Training variation.} Bootstrap intervals cover test-set sampling only. \SEEDLIMITATION{}
+
+\paragraph{Images, not video.} All data are still images. Fixed-camera dumping detection, as in MIVIA-IWDD~\cite{bouwmans2026iwdd}, works on video, where temporal aggregation can suppress isolated false alarms and change how a per-frame threshold translates into event-level precision. Validating the threshold-transfer effect on dumping video is future work.
+
+\paragraph{Data acquisition and budget.} No TACO image was lost, but \TacoSixforty{} of the \TacoImages{} TACO images come from Flickr's 640-pixel rendition rather than the original file because full-resolution downloads were rate-limited; since every image is resized to 640 pixels for training, this mainly affects JPEG recompression. Models were fine-tuned for 35 epochs to fit a fixed compute budget, so absolute mAP may be lower than with longer schedules; the conclusions concern calibration and thresholds at a fixed accuracy level. Latency was measured on a desktop GPU, not on embedded hardware, so it gives relative cost between the two models rather than on-device timings.

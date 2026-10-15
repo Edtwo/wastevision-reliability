@@ -4,7 +4,8 @@ Latency: batch 1, 640x640 input tensor already on the GPU, FP32, Conv+BN fused, 
 median over 200 timed forward passes with CUDA synchronisation (network only, NMS excluded).
 End-to-end latency additionally times Ultralytics predict() on a real 640-px test image
 (pre-processing + network + NMS), median of 200 calls after warm-up.
-Peak memory: torch.cuda.max_memory_allocated during the timed forward passes.
+Peak memory: torch.cuda.max_memory_allocated during the timed batch-1 forward passes.
+Throughput: images/s at batch 32 (median of 50 passes after 10 warm-up), FP32.
 
 Usage: python src/cost.py --tag full --models yolo11n yolo11s --domain taco
 """
@@ -62,6 +63,18 @@ def main():
                 torch.cuda.synchronize()
                 ts.append((time.perf_counter() - t0) * 1000)
             peak = torch.cuda.max_memory_allocated() / 2 ** 20
+            # Throughput at batch 32 (compute-bound; batch-1 latency on a desktop GPU is launch-bound).
+            xb = torch.rand(32, 3, 640, 640, device=dev)
+            for _ in range(10):
+                net(xb)
+            torch.cuda.synchronize()
+            tb = []
+            for _ in range(50):
+                t0 = time.perf_counter()
+                net(xb)
+                torch.cuda.synchronize()
+                tb.append(time.perf_counter() - t0)
+            ips = 32 / statistics.median(tb)
         for _ in range(WARMUP):
             yolo.predict(img, imgsz=640, conf=0.25, verbose=False)
         e2e = []
@@ -72,7 +85,8 @@ def main():
             torch.cuda.synchronize()
             e2e.append((time.perf_counter() - t0) * 1000)
         out[m] = {"params_m": params / 1e6, "gflops": gflops, "latency_ms": statistics.median(ts),
-                  "latency_e2e_ms": statistics.median(e2e), "peak_mem_mb": peak}
+                  "latency_e2e_ms": statistics.median(e2e), "peak_mem_mb": peak,
+                  "throughput_b32_ips": ips}
         print(m, out[m], flush=True)
         del yolo, net
         torch.cuda.empty_cache()

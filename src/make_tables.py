@@ -195,8 +195,8 @@ def table_threshold(res, M, model):
 
 
 def table_recal(res, M):
-    out = ["\\begin{tabular}{@{}llccccc@{}}", "\\toprule",
-           "Model & Calibration & D-ECE & Prec. & Rec. & F1 & FA/100 \\\\", "\\midrule"]
+    out = ["\\begin{tabular}{@{}llccccccc@{}}", "\\toprule",
+           "Model & Calibration & D-ECE & Prec. & Rec. & F1 & FA/100 & Meet & Flag \\\\", "\\midrule"]
     for mi, model in enumerate(res["threshold"]):
         thr, cal = res["threshold"][model], res["calibration"][model]
         cross = [(s, t) for s in thr for t in thr[s] if s != t]
@@ -205,6 +205,10 @@ def table_recal(res, M):
             for key, src in [("dece", cal), ("precision", thr), ("recall", thr), ("f1", thr), ("fa_per_100", thr)]:
                 vals[key] = mean([tget(src[s][t][meth], key) for s, t in cross if meth in src[s][t]])
             ok = sum(1 for s, t in cross if (tget(thr[s][t][meth], "precision") or 0) >= 0.9)
+            # Pairs where the fitting set itself shows the 90% target is unreachable (mean over draws).
+            flag = sum(1 - thr[s][t][meth].get("reachable_rate", float(bool(thr[s][t][meth].get("reachable", True))))
+                       for s, t in cross)
+            M.add(f"{flag:.1f}" if meth.startswith("target") else f"{flag:.0f}", model, meth, "nFlag")
             M.add(dec(vals["dece"]), model, meth, "dece")
             M.add(pct(vals["precision"]), model, meth, "prec")
             M.add(pct(vals["recall"]), model, meth, "rec")
@@ -213,7 +217,10 @@ def table_recal(res, M):
             M.add(str(ok), model, meth, "nMeet")
             label = MODEL_NAMES[model] if k == 0 else ""
             out.append(f"{label} & {name} & {dec(vals['dece'])} & {pct(vals['precision'])} & {pct(vals['recall'])} & "
-                       f"{pct(vals['f1'])} & {vals['fa_per_100']:.1f} \\\\")
+                       f"{pct(vals['f1'])} & {vals['fa_per_100']:.1f} & {ok}/{len(cross)} & "
+                       f"{flag:.1f} \\\\" if meth.startswith("target") else
+                       f"{label} & {name} & {dec(vals['dece'])} & {pct(vals['precision'])} & {pct(vals['recall'])} & "
+                       f"{pct(vals['f1'])} & {vals['fa_per_100']:.1f} & {ok}/{len(cross)} & {flag:.0f} \\\\")
         # Spread over the five random 50-image target draws (mean over cross pairs of per-pair SD).
         sd = mean([thr[s][t]["target_temperature"].get("f1_sd") for s, t in cross])
         M.add(pct(sd), model, "targetTsFOneSd")
@@ -225,8 +232,8 @@ def table_recal(res, M):
 
 def table_cost(res, M):
     cost = res.get("cost", {})
-    out = ["\\begin{tabular}{@{}lcccccc@{}}", "\\toprule",
-           "Model & Params (M) & GFLOPs & Latency (ms) & E2E (ms) & Peak mem. (MB) & mAP@50 in / cross \\\\",
+    out = ["\\begin{tabular}{@{}lccccccc@{}}", "\\toprule",
+           "Model & Params (M) & GFLOPs & Lat. (ms) & E2E (ms) & img/s (b32) & Mem. (MB) & mAP@50 in / cross \\\\",
            "\\midrule"]
     for model in [m for m in ("yolo11n", "yolo11s") if m in cost]:
         c = cost[model]
@@ -235,11 +242,12 @@ def table_cost(res, M):
         M.add(f"{c['latency_ms']:.1f}", model, "latency")
         M.add(f"{c['latency_e2e_ms']:.1f}", model, "latencyEtoE")
         M.add(f"{c['peak_mem_mb']:.0f}", model, "peakMem")
+        M.add(f"{c['throughput_b32_ips']:.0f}", model, "throughput")
         mx = res["matrix"].get(model, {})
         ins = mean([mx[s][s]["map50"] for s in mx])
         crs = mean([mx[s][t]["map50"] for s in mx for t in mx[s] if s != t])
         out.append(f"{MODEL_NAMES[model]} & {c['params_m']:.1f} & {c['gflops']:.1f} & {c['latency_ms']:.1f} & "
-                   f"{c['latency_e2e_ms']:.1f} & {c['peak_mem_mb']:.0f} & {pct(ins)} / {pct(crs)} \\\\")
+                   f"{c['latency_e2e_ms']:.1f} & {c['throughput_b32_ips']:.0f} & {c['peak_mem_mb']:.0f} & {pct(ins)} / {pct(crs)} \\\\")
     out += ["\\bottomrule", "\\end{tabular}"]
     if "hardware" in cost:
         gpu = cost["hardware"]["gpu"].replace("NVIDIA ", "")
@@ -260,6 +268,15 @@ def main():
     model, s, t = headline(res)
     M.add(MODEL_NAMES[model], "headModel")
     M.add(NAMES[s], "headSrc"); M.add(NAMES[t], "headTgt")
+    hin, hx = res["matrix"][model][s][s], res["matrix"][model][s][t]
+    cin, cx = res["calibration"][model][s][s]["none"], res["calibration"][model][s][t]["none"]
+    tin, tx = res["threshold"][model][s][s]["none"], res["threshold"][model][s][t]["none"]
+    M.add(pct(hin["map50"]), "headInMap"); M.add(pct(hx["map50"]), "headCrossMap")
+    M.add(dec(cin["dece"]), "headInDece"); M.add(dec(cx["dece"]), "headCrossDece")
+    M.add(f"{cx['dece'] / cin['dece']:.1f}", "headDeceRatio")
+    M.add(pct(tin["precision"]), "headInPrec"); M.add(pct(tx["precision"]), "headCrossPrec")
+    M.add(pct(tin["recall"]), "headInRec"); M.add(pct(tx["recall"]), "headCrossRec")
+    M.add(pct(1 - tx["recall"] / tin["recall"], 0), "headRecDrop")
     tables = {"tab_data.tex": table_data(res, M), "tab_matrix.tex": table_matrix(res, M),
               "tab_calibration.tex": table_calibration(res, M), "tab_threshold.tex": table_threshold(res, M, model),
               "tab_recal.tex": table_recal(res, M), "tab_cost.tex": table_cost(res, M)}
@@ -271,6 +288,17 @@ def main():
         M.add(str(dl["flickr_640_rendition"]), "taco", "sixforty")
         M.add(str(dl["original_file"]), "taco", "originals")
         M.add(str(dl["missing"]), "taco", "missing")
+    sv = res.get("seed_variation")
+    if sv:
+        M.add(str(len(sv["models"])), "nSeeds")
+        M.add(pct(sv["mean_sd"]["map50"]), "seedSdMap")
+        M.add(dec(sv["mean_sd"]["dece"]), "seedSdDece")
+        M.add(pct(sv["mean_sd"]["f1"]), "seedSdFOne")
+        M.add(pct(sv["max_sd"]["map50"]), "seedMaxSdMap")
+        M.add(dec(sv["max_sd"]["dece"]), "seedMaxSdDece")
+        M.add(pct(sv["max_sd"]["f1"]), "seedMaxSdFOne")
+        b = list(sv["n_cross_below_target"].values())
+        M.add(str(min(b)) if min(b) == max(b) else f"{min(b)} to {max(b)}", "seedBelowTarget")
     if "training" in res:
         M.add(f"{res['training']['total_hours']:.1f}", "trainHours")
     if "checks" in res:
