@@ -5,7 +5,7 @@
 
 \paragraph{Three domains.} The domains differ in viewpoint, scale, and background all at once, so a pairwise result says which deployment change hurts, not which factor causes it. Three domains give six cross-domain pairs, which can show whether effects are consistent in direction but not model how calibration error grows with any measured notion of shift.
 
-\paragraph{Training variation.} Bootstrap intervals cover test-set sampling only. \SEEDLIMITATION{}
+\paragraph{Training variation.} Bootstrap intervals cover test-set sampling only. To gauge training variation we retrained YOLO11n with \NSeeds{} seeds in total. Across seeds, the mean per-pair standard deviation is \SeedSdMap{} mAP@50 points, \SeedSdDece{} D-ECE, and \SeedSdFOne{} F1 points at the transferred threshold (largest: \SeedMaxSdFOne{} F1 points). The qualitative findings hold \SeedSeparation{}: every cross-domain D-ECE exceeds every in-domain D-ECE, the threshold misses the target in \SeedBelowTarget{} of the six cross-domain pairs, and TACO$\rightarrow$UAVVaste loses \SeedRecDropMin{}--\SeedRecDropMax{}\% of its in-domain recall. YOLO11s and all recalibration experiments use a single seed.
 
 \paragraph{Images, not video.} All data are still images. Fixed-camera dumping detection, as in MIVIA-IWDD~\cite{bouwmans2026iwdd}, works on video, where temporal aggregation can suppress isolated false alarms and change how a per-frame threshold translates into event-level precision. Validating the threshold-transfer effect on dumping video is future work.
 

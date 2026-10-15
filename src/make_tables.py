@@ -308,6 +308,11 @@ def main():
         M.add(pct(sv["max_sd"]["f1"]), "seedMaxSdFOne")
         b = list(sv["n_cross_below_target"].values())
         M.add(str(min(b)) if min(b) == max(b) else f"{min(b)} to {max(b)}", "seedBelowTarget")
+        M.add(f"{sv['extra_seed_train_hours']:.1f}", "seedTrainHours")
+        M.add("in every seed" if sv["dece_separation_all_seeds"] else "not in every seed", "seedSeparation")
+        rd = list(sv["taco_uavvaste_recall_drop"].values())
+        M.add(pct(min(rd), 0), "seedRecDropMin")
+        M.add(pct(max(rd), 0), "seedRecDropMax")
     if "training" in res:
         M.add(f"{res['training']['total_hours']:.1f}", "trainHours")
     if "checks" in res:

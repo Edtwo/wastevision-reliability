@@ -12,7 +12,7 @@ Venue: thecvf.com/WACV/2027/Workshop/WasteVision. Deadline: Oct 16, 2026, 04:59 
 waste detection, calibration, domain shift, detection expected calibration error, alert thresholds, edge deployment, UAV, illegal dumping
 
 ## TL;DR
-On three public waste domains, an edge detector's alert threshold tuned for 90% precision does not transfer to a new domain even when mAP is unchanged, and 50 labeled target images are enough to recalibrate it or to show that the target precision is unreachable.
+On three public waste domains, an edge detector's alert threshold tuned for 90% precision does not transfer to a new domain even when mAP is unchanged; 50 labeled target images repair calibration and cut false alarms but cannot recover lost recall.
 
 ## Abstract (<<ABSTRACT_WORDS>> words; plain text with no TeX commands, same wording as the paper)
 <<ABSTRACT>>

@@ -30,7 +30,7 @@ expanded from `paper/tables/numbers.tex`, which `src/make_tables.py` writes from
    \SmallMapCrossMean vs \NanoMapCrossMean mean mAP@50), no better cross-domain calibration
    (\SmallDeceCrossMean vs \NanoDeceCrossMean), at \RatioThroughput x lower batch-32 throughput
    (\SmallThroughput vs \NanoThroughput img/s), \RatioParams x parameters, \RatioMem x peak memory.
-5. **Training-seed variation** (YOLO11n, \NSeeds seeds): \SEEDSUMMARY
+5. **Training-seed variation** (YOLO11n, \NSeeds seeds): mean per-pair SD of \SeedSdMap mAP@50 points, \SeedSdDece D-ECE, \SeedSdFOne F1 points (max \SeedMaxSdFOne F1 points). Findings hold \SeedSeparation: cross-domain D-ECE always above in-domain; threshold misses target in \SeedBelowTarget of 6 pairs; TACO to UAVVaste loses \SeedRecDropMin to \SeedRecDropMax% of in-domain recall. Extra seeds cost \SeedTrainHours GPU hours.
 
 ## Claims as planned vs. as supported
 - Contribution 1 (benchmark): supported as planned.

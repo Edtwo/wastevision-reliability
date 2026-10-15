@@ -14,20 +14,11 @@ TXT=$(mktemp); pdftotext -layout "$PDF" "$TXT"
 
 # 1. Page limit: main content (before the References heading) within 8 pages.
 PAGES=$(pdfinfo "$PDF" | awk '/^Pages:/{print $2}')
-REF_PAGE=""
-for p in $(seq 1 "$PAGES"); do
-  if pdftotext -f "$p" -l "$p" "$PDF" - | grep -qE "^([0-9]+ )?References[[:space:]]*$"; then REF_PAGE=$p; break; fi
-done
-if [ -z "$REF_PAGE" ]; then fail "no References heading found (pages=$PAGES)";
-else
-  # Content may share the References page; count it only if text precedes the heading there.
-  # (review-mode header lines and line-number ruler excluded)
-  BEFORE=$(pdftotext -f "$REF_PAGE" -l "$REF_PAGE" "$PDF" - | sed -E '/^([0-9]+ )?References[[:space:]]*$/,$d' \
-    | grep -vE "WACV|CONFIDENTIAL|Track|^#|^\s*[0-9]+\s*$" | grep -c '[A-Za-z]')
-  MAIN=$((REF_PAGE - 1)); [ "$BEFORE" -gt 3 ] && MAIN=$REF_PAGE
-  if [ "$MAIN" -le 8 ]; then pass "main content spans $MAIN page(s) (total $PAGES, references start p.$REF_PAGE)";
-  else fail "main content spans $MAIN pages (>8)"; fi
-fi
+# The page of \label{endofcontent} (placed right before the bibliography) is the last content page.
+MAIN=$(grep -oE "newlabel\{endofcontent\}\{\{[^}]*\}\{[0-9]+\}" paper/main.aux | grep -oE "[0-9]+\}$" | tr -d '}')
+if [ -z "$MAIN" ]; then fail "endofcontent label not found in paper/main.aux";
+elif [ "$MAIN" -le 8 ]; then pass "main content ends on page $MAIN of $PAGES (limit 8; references follow)";
+else fail "main content runs to page $MAIN (>8)"; fi
 
 # 2. Anonymization (PDF text, PDF metadata, LaTeX sources).
 PAT='Luu|Johnathan|Allen|johna\b|johnathankluu|yahoo\.com|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}'

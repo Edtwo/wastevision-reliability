@@ -33,10 +33,22 @@ def main():
                 for m, p in zip(models, vals["precision"]):
                     if p is None or p < 0.9:
                         below[m] += 1
-    out = {"models": models, "per_pair": per_pair,
+    # Per seed: does every cross-domain D-ECE exceed every in-domain D-ECE? Headline-pair recall loss.
+    separation, rec_drop = {}, {}
+    for m in models:
+        c = r["calibration"][m]
+        ins = [c[s][s]["none"]["dece"] for s in srcs]
+        cross = [c[s][t]["none"]["dece"] for s in srcs for t in c[s] if s != t]
+        separation[m] = bool(min(cross) > max(ins))
+        th = r["threshold"][m]["taco"]
+        rec_drop[m] = 1 - th["uavvaste"]["none"]["recall"] / th["taco"]["none"]["recall"]
+    out = {"models": models, "per_pair": per_pair, "dece_separation_all_seeds": all(separation.values()),
+           "dece_separation": separation, "taco_uavvaste_recall_drop": rec_drop,
            "mean_sd": {k: float(np.mean(v)) for k, v in sds.items()},
            "max_sd": {k: float(np.max(v)) for k, v in sds.items()},
            "n_cross_below_target": below}
+    runs = r.get("training", {}).get("runs", {})
+    out["extra_seed_train_hours"] = sum(v["train_seconds"] for k, v in runs.items() if v["model"] != BASE) / 3600
     update_results("full", {"seed_variation": out})
     print(out["mean_sd"], out["max_sd"], below)
 
