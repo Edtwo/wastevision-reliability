@@ -252,6 +252,12 @@ def table_cost(res, M):
         out.append(f"{MODEL_NAMES[model]} & {c['params_m']:.1f} & {c['gflops']:.1f} & {c['latency_ms']:.1f} & "
                    f"{c['latency_e2e_ms']:.1f} & {c['throughput_b32_ips']:.0f} & {c['peak_mem_mb']:.0f} & {pct(ins)} / {pct(crs)} \\\\")
     out += ["\\bottomrule", "\\end{tabular}"]
+    if "yolo11n" in cost and "yolo11s" in cost:
+        n, s = cost["yolo11n"], cost["yolo11s"]
+        M.add(f"{s['params_m'] / n['params_m']:.1f}", "ratioParams")
+        M.add(f"{s['gflops'] / n['gflops']:.1f}", "ratioGflops")
+        M.add(f"{n['throughput_b32_ips'] / s['throughput_b32_ips']:.1f}", "ratioThroughput")
+        M.add(f"{s['peak_mem_mb'] / n['peak_mem_mb']:.1f}", "ratioMem")
     if "hardware" in cost:
         gpu = cost["hardware"]["gpu"].replace("NVIDIA ", "")
         M.add(gpu, "gpuName")

@@ -3,10 +3,16 @@
 \toprule
 Model & Calibration & D-ECE & Prec. & Rec. & F1 & FA/100 & Meet & Flag \\
 \midrule
-YOLO11n & None (source threshold) & 0.197 & 39.1 & 6.7 & 9.6 & 66.4 & 1/6 & 0 \\
- & Source TS & 0.145 & 39.1 & 6.7 & 9.6 & 66.4 & 1/6 & 0 \\
- & Source box-logistic & 0.135 & 37.9 & 6.6 & 9.8 & 59.9 & 1/6 & 0 \\
- & Target TS (50 img) & 0.132 & 42.7 & 4.3 & 6.9 & 4.0 & 2/6 & 3.0 \\
- & Target box-logistic (50 img) & 0.024 & 49.7 & 6.4 & 9.5 & 6.3 & 0/6 & 2.0 \\
+YOLO11n & None (source threshold) & 0.199 & 38.0 & 7.1 & 10.5 & 67.0 & 1/6 & 0 \\
+ & Source TS & 0.172 & 38.0 & 7.1 & 10.5 & 67.0 & 1/6 & 0 \\
+ & Source box-logistic & 0.190 & 35.8 & 6.9 & 10.4 & 60.6 & 1/6 & 0 \\
+ & Target TS (50 img) & 0.149 & 50.7 & 4.3 & 7.0 & 3.1 & 2/6 & 2.6 \\
+ & Target box-logistic (50 img) & 0.037 & 55.3 & 7.0 & 10.6 & 7.2 & 0/6 & 2.0 \\
+\midrule
+YOLO11s & None (source threshold) & 0.223 & 50.4 & 8.9 & 12.2 & 76.7 & 2/6 & 0 \\
+ & Source TS & 0.198 & 50.4 & 8.9 & 12.2 & 76.7 & 2/6 & 0 \\
+ & Source box-logistic & 0.232 & 35.9 & 8.8 & 12.0 & 84.3 & 1/6 & 0 \\
+ & Target TS (50 img) & 0.181 & 47.8 & 6.0 & 9.0 & 4.2 & 0/6 & 3.0 \\
+ & Target box-logistic (50 img) & 0.034 & 47.0 & 6.5 & 10.0 & 5.7 & 1/6 & 1.6 \\
 \bottomrule
 \end{tabular}
