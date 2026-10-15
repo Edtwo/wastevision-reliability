@@ -7,7 +7,7 @@
 \backcite {kuppers2020multivariate}{{1}{1}{figure.caption.1}}
 \backcite {munir2022towards}{{1}{1}{figure.caption.1}}
 \backcite {jocher2024yolo11}{{1}{1}{figure.caption.1}}
-\backcite {proenca2020taco}{{1}{1}{figure.caption.1}}
+\backcite {proenca2020taco}{{2}{1}{figure.caption.1}}
 \backcite {kraft2021uavvaste}{{2}{1}{figure.caption.1}}
 \backcite {bashkirova2022zerowaste}{{2}{1}{figure.caption.1}}
 \backcite {kuppers2020multivariate}{{2}{1}{figure.caption.1}}
@@ -31,5 +31,5 @@
 \backcite {kuppers2020multivariate}{{3}{3.3}{section*.10}}
 \backcite {guo2017calibration}{{3}{3.3}{section*.12}}
 \backcite {kuppers2020multivariate}{{3}{3.3}{section*.12}}
-\backcite {bouwmans2026iwdd}{{6}{5}{section*.24}}
-\backcite {bouwmans2026iwdd}{{7}{6}{section*.29}}
+\backcite {bouwmans2026iwdd}{{7}{5}{section*.26}}
+\backcite {bouwmans2026iwdd}{{7}{6}{section*.31}}

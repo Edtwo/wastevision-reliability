@@ -14,7 +14,7 @@ Alternatives considered:
 waste detection, calibration, domain shift, detection expected calibration error, alert thresholds, edge deployment, UAV, illegal dumping
 
 ## TL;DR
-On three public waste domains, an edge detector's alert threshold tuned for 90% precision does not transfer to a new domain even when mAP is unchanged; 50 labeled target images repair calibration and cut false alarms but cannot recover lost recall.
+On three public waste domains, an edge detector's alert threshold tuned for 90% precision does not transfer to a new domain even when mAP is unchanged; a few labeled target images repair calibration but not recall, while spending them on a brief fine-tune doubles F1.
 
 ## Abstract (<<ABSTRACT_WORDS>> words; plain text with no TeX commands, same wording as the paper)
 <<ABSTRACT>>

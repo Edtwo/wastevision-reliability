@@ -26,11 +26,19 @@ expanded from `paper/tables/numbers.tex`, which `src/make_tables.py` writes from
    10.6%). The 50-image sample flags the 90% target as unreachable in 2.6 (TS) /
    2.0 (box-logistic) of 6 pairs per draw; elsewhere it is optimistic (test precision meets 90%
    in 2 / 0 of 6 pairs).
-4. **YOLO11s buys no reliability.** Similar accuracy (in-domain 63.4 vs 62.9, cross
+4. **More target images do not make the threshold trustworthy; fine-tuning does better.** With 25/50/100
+   target images, box-logistic D-ECE falls (0.049 / 0.037 /
+   0.028, YOLO11n), but when the sample says 90% is reachable, test precision averages
+   only 57 to 73% (box-logistic). Spending 100 target
+   labels on fine-tuning (50) + threshold selection (50) instead of recalibration: F1 22.3% vs at most
+   10.9%, recall 14.0% vs 6.9%, precision 84.9%, meets 90% in
+   3/6 pairs, cross-domain mAP@50 15.5 to 38.7, about 3
+   GPU-minutes for all six pairs (one draw).
+5. **YOLO11s buys no reliability.** Similar accuracy (in-domain 63.4 vs 62.9, cross
    14.8 vs 15.5 mean mAP@50), no better cross-domain calibration
    (0.223 vs 0.199), at 2.1 x lower batch-32 throughput
    (595 vs 1254 img/s), 3.6 x parameters, 4.0 x peak memory.
-5. **Training-seed variation** (YOLO11n, 3 seeds): mean per-pair SD of 0.7 mAP@50 points, 0.014 D-ECE, 3.0 F1 points (max 8.8 F1 points). Findings hold in every seed: cross-domain D-ECE always above in-domain; threshold misses target in 4 to 5 of 6 pairs; TACO to UAVVaste loses 41 to 66% of in-domain recall. Extra seeds cost 0.7 GPU hours.
+6. **Training-seed variation** (YOLO11n, 3 seeds): mean per-pair SD of 0.7 mAP@50 points, 0.014 D-ECE, 3.0 F1 points (max 8.8 F1 points). Findings hold in every seed: cross-domain D-ECE always above in-domain; threshold misses target in 4 to 5 of 6 pairs; TACO to UAVVaste loses 41 to 66% of in-domain recall. Extra seeds cost 0.7 GPU hours.
 
 ## Claims as planned vs. as supported
 - Contribution 1 (benchmark): supported as planned.
@@ -38,7 +46,8 @@ expanded from `paper/tables/numbers.tex`, which `src/make_tables.py` writes from
   planned (three distinct failure modes rather than one).
 - Contribution 3 ("low-cost recalibration recipe"): **rewritten**. Recalibration with 50 target images
   repairs calibration error and false-alarm rates and can flag infeasible sites, but does not restore
-  recall or F1, and its threshold estimate is optimistic. The paper claims exactly this.
+  recall or F1, and its threshold estimate is optimistic. A late-added baseline shows the low-cost fix
+  that does work: spend the same labels on a sub-minute fine-tune per site (doubles F1). The paper claims exactly this.
 
 ## What worked
 - All three datasets downloaded in full: 0 of 1500 TACO images missing (1034 via Flickr's

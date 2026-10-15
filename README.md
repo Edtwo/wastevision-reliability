@@ -49,6 +49,8 @@ cd src
 ../.venv/Scripts/python cost.py --tag full --models yolo11n yolo11s           # adds "cost"
 ../.venv/Scripts/python evaluate.py --tag full --results-tag seeds --models yolo11n yolo11n-seed1 yolo11n-seed2
 ../.venv/Scripts/python seed_summary.py                                       # adds "seed_variation"
+../.venv/Scripts/python target_size.py                                        # adds "target_size" (25/50/100 target images)
+../.venv/Scripts/python finetune_target.py                                    # adds "fewshot" (fine-tune vs recalibrate, ~5 min GPU)
 ../.venv/Scripts/python make_tables.py                                         # paper/tables/*.tex
 ../.venv/Scripts/python make_figures.py                                        # figures/*.pdf
 cd ../paper && latexmk -pdf main.tex
@@ -72,6 +74,7 @@ cd src && ../.venv/Scripts/python evaluate.py --tag smoke --boot 100
 | `src/threshold_transfer.py` | 90%-precision threshold selection and transfer metrics |
 | `src/bootstrap.py` | percentile bootstrap over test images |
 | `src/evaluate.py` | runs everything above for every train/test pair |
+| `src/target_size.py`, `src/finetune_target.py` | target sample-size sweep; fine-tuning vs recalibration baseline |
 | `src/cost.py` | latency, throughput, memory, params, FLOPs |
 | `src/make_tables.py`, `src/make_figures.py` | paper tables, number macros, figures |
 | `scripts/check_submission.sh` | page limit, anonymization, references, numbers, fonts |

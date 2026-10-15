@@ -233,6 +233,50 @@ def table_recal(res, M):
     return "\n".join(out) + "\n"
 
 
+def table_target_size(res, M):
+    """Target-sample-size sweep (mean over cross pairs and draws) for each model and map."""
+    ts = res["target_size"]
+    out = ["\\begin{tabular}{@{}llcccc@{}}", "\\toprule",
+           "Model & Map & $N$ & D-ECE & Flag (\\%) & Prec.\\ if feasible (\\%) \\\\", "\\midrule"]
+    for mi, model in enumerate(m for m in ("yolo11n", "yolo11s") if m in ts):
+        for k, (meth, name) in enumerate([("temperature", "TS"), ("logistic_box", "Box-log.")]):
+            for j, n in enumerate(ts["sizes"]):
+                c = ts[model]["summary"][f"{meth}_{n}"]
+                for key, val in [("dece", dec(c["dece"])), ("flag", pct(c["flag_rate"], 0)),
+                                 ("precFeas", pct(c["precision_when_feasible"], 0)), ("fone", pct(c["f1"]))]:
+                    M.add(val, model, meth, "n" + str(n), key)
+                label = MODEL_NAMES[model] if k == 0 and j == 0 else ""
+                mname = name if j == 0 else ""
+                out.append(f"{label} & {mname} & {n} & {dec(c['dece'])} & {pct(c['flag_rate'], 0)} & "
+                           f"{pct(c['precision_when_feasible'], 0)} \\\\")
+            if k == 0:
+                out.append("\\cmidrule(l){2-6}")
+        out.append("\\midrule")
+    out[-1] = "\\bottomrule"
+    out.append("\\end{tabular}")
+    return "\n".join(out) + "\n"
+
+
+def table_fewshot(res, M):
+    """Same 100 labeled target images: recalibrate the source model or fine-tune it (YOLO11n)."""
+    fs = res["fewshot"]["summary"]
+    rows = [("threshold_only", "Re-select threshold only"), ("recal_ts", "TS + threshold"),
+            ("recal_lb", "Box-logistic + threshold"), ("finetune", "Fine-tune 50 + threshold 50")]
+    out = ["\\begin{tabular}{@{}lcccccc@{}}", "\\toprule",
+           "Use of 100 target images & Prec. & Rec. & F1 & FA/100 & Meet & Flag \\\\", "\\midrule"]
+    for key, name in rows:
+        c = fs[key]
+        for k, v in [("prec", pct(c["precision"])), ("rec", pct(c["recall"])), ("fone", pct(c["f1"])),
+                     ("fa", f"{c['fa_per_100']:.1f}"), ("nMeet", str(c["n_meet"])), ("nFlag", str(c["n_flag"]))]:
+            M.add(v, "few", key, k)
+        out.append(f"{name} & {pct(c['precision'])} & {pct(c['recall'])} & {pct(c['f1'])} & "
+                   f"{c['fa_per_100']:.1f} & {c['n_meet']}/6 & {c['n_flag']} \\\\")
+    out += ["\\bottomrule", "\\end{tabular}"]
+    M.add(pct(fs["finetune"]["map50"]), "few", "finetune", "map")
+    M.add(f"{fs['finetune']['train_minutes_total']:.0f}", "few", "finetune", "minutes")
+    return "\n".join(out) + "\n"
+
+
 def table_cost(res, M):
     cost = res.get("cost", {})
     out = ["\\begin{tabular}{@{}lccccccc@{}}", "\\toprule",
@@ -289,6 +333,10 @@ def main():
     tables = {"tab_data.tex": table_data(res, M), "tab_matrix.tex": table_matrix(res, M),
               "tab_calibration.tex": table_calibration(res, M), "tab_threshold.tex": table_threshold(res, M, model),
               "tab_recal.tex": table_recal(res, M), "tab_cost.tex": table_cost(res, M)}
+    if "target_size" in res:
+        tables["tab_target_size.tex"] = table_target_size(res, M)
+    if "fewshot" in res:
+        tables["tab_fewshot.tex"] = table_fewshot(res, M)
     for d, meta in res.get("data", {}).items():
         if "median_box_side_px" in meta:
             M.add(f"{meta['median_box_side_px']:.0f}", d, "boxSide")

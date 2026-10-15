@@ -26,11 +26,19 @@ expanded from `paper/tables/numbers.tex`, which `src/make_tables.py` writes from
    \NanoTgtLbFone%). The 50-image sample flags the 90% target as unreachable in \NanoTgtTsNFlag (TS) /
    \NanoTgtLbNFlag (box-logistic) of 6 pairs per draw; elsewhere it is optimistic (test precision meets 90%
    in \NanoTgtTsNMeet / \NanoTgtLbNMeet of 6 pairs).
-4. **YOLO11s buys no reliability.** Similar accuracy (in-domain \SmallMapInMean vs \NanoMapInMean, cross
+4. **More target images do not make the threshold trustworthy; fine-tuning does better.** With 25/50/100
+   target images, box-logistic D-ECE falls (\NanoLogisticboxNTwoFiveDece / \NanoLogisticboxNFiveZeroDece /
+   \NanoLogisticboxNOneZeroZeroDece, YOLO11n), but when the sample says 90% is reachable, test precision averages
+   only \NanoLogisticboxNTwoFivePrecFeas to \NanoLogisticboxNOneZeroZeroPrecFeas% (box-logistic). Spending 100 target
+   labels on fine-tuning (50) + threshold selection (50) instead of recalibration: F1 \FewFinetuneFone% vs at most
+   \FewRecallbFone%, recall \FewFinetuneRec% vs \FewRecallbRec%, precision \FewFinetunePrec%, meets 90% in
+   \FewFinetuneNMeet/6 pairs, cross-domain mAP@50 \NanoMapCrossMean to \FewFinetuneMap, about \FewFinetuneMinutes
+   GPU-minutes for all six pairs (one draw).
+5. **YOLO11s buys no reliability.** Similar accuracy (in-domain \SmallMapInMean vs \NanoMapInMean, cross
    \SmallMapCrossMean vs \NanoMapCrossMean mean mAP@50), no better cross-domain calibration
    (\SmallDeceCrossMean vs \NanoDeceCrossMean), at \RatioThroughput x lower batch-32 throughput
    (\SmallThroughput vs \NanoThroughput img/s), \RatioParams x parameters, \RatioMem x peak memory.
-5. **Training-seed variation** (YOLO11n, \NSeeds seeds): mean per-pair SD of \SeedSdMap mAP@50 points, \SeedSdDece D-ECE, \SeedSdFOne F1 points (max \SeedMaxSdFOne F1 points). Findings hold \SeedSeparation: cross-domain D-ECE always above in-domain; threshold misses target in \SeedBelowTarget of 6 pairs; TACO to UAVVaste loses \SeedRecDropMin to \SeedRecDropMax% of in-domain recall. Extra seeds cost \SeedTrainHours GPU hours.
+6. **Training-seed variation** (YOLO11n, \NSeeds seeds): mean per-pair SD of \SeedSdMap mAP@50 points, \SeedSdDece D-ECE, \SeedSdFOne F1 points (max \SeedMaxSdFOne F1 points). Findings hold \SeedSeparation: cross-domain D-ECE always above in-domain; threshold misses target in \SeedBelowTarget of 6 pairs; TACO to UAVVaste loses \SeedRecDropMin to \SeedRecDropMax% of in-domain recall. Extra seeds cost \SeedTrainHours GPU hours.
 
 ## Claims as planned vs. as supported
 - Contribution 1 (benchmark): supported as planned.
@@ -38,7 +46,8 @@ expanded from `paper/tables/numbers.tex`, which `src/make_tables.py` writes from
   planned (three distinct failure modes rather than one).
 - Contribution 3 ("low-cost recalibration recipe"): **rewritten**. Recalibration with 50 target images
   repairs calibration error and false-alarm rates and can flag infeasible sites, but does not restore
-  recall or F1, and its threshold estimate is optimistic. The paper claims exactly this.
+  recall or F1, and its threshold estimate is optimistic. A late-added baseline shows the low-cost fix
+  that does work: spend the same labels on a sub-minute fine-tune per site (doubles F1). The paper claims exactly this.
 
 ## What worked
 - All three datasets downloaded in full: 0 of \TacoImages TACO images missing (\TacoSixforty via Flickr's
