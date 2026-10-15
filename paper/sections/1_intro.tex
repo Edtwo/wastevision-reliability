@@ -10,16 +10,16 @@ We measure this directly. We fine-tune two edge-sized detectors, YOLO11n and YOL
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{../figures/fig_reliability.pdf}
-\caption{Reliability of \HeadModel{} trained on \HeadSrc{}, evaluated in-domain (left) and on \HeadTgt{} (right), the cross-domain pair with the highest D-ECE. Bars show the precision of detections in each confidence bin (bins with fewer than 20 detections hidden); hatched segments show the gap to the bin's mean confidence. A perfectly calibrated detector follows the dashed diagonal.}
+\caption{Reliability of \HeadModel{} trained on \HeadSrc{}, evaluated in-domain (left) and on \HeadTgt{} (right), the cross-domain pair whose mAP@50 is closest to the in-domain value. Bars show the precision of detections in each confidence bin (bins with fewer than 20 detections hidden); hatched segments show the gap to the bin's mean confidence. A perfectly calibrated detector follows the dashed diagonal.}
 \label{fig:teaser}
 \end{figure}
 
-\INTROFINDINGS
+On these datasets, accuracy does not predict whether alerts stay reliable. A YOLO11n trained on \HeadSrc{} keeps its mAP@50 on \HeadTgt{} (\HeadCrossMap{} vs.\ \HeadInMap{}), yet its D-ECE rises \HeadDeceRatio{}-fold, and the inherited threshold discards \HeadRecDrop{}\% of the recall it had in-domain. Across all six cross-domain pairs, the threshold misses the 90\% precision target in \NanoNCrossBelowTarget{}, through three distinct failure modes: floods of false alarms, near-silence, and lost recall. Post-hoc calibration fit on source data does not change this. Recalibrating with \NTargetImages{} labeled target images repairs the confidence scores and cuts false alarms, but it cannot restore detections the model does not make; its most useful output for a weak domain is the early finding that the precision target is out of reach.
 
 Our contributions are:
 \begin{itemize}
-\item \CONTRIBONE
-\item \CONTRIBTWO
-\item \CONTRIBTHREE
+\item A cross-domain reliability benchmark for two edge-sized waste detectors on street, aerial, and sorting-facility data, reporting accuracy, D-ECE, and alert-threshold transfer for every train/test pair with bootstrap intervals.
+\item Evidence that accuracy and calibration diverge under domain shift on these datasets, and that a fixed 90\%-precision alert threshold fails in \NanoNCrossBelowTarget{} of \NanoNCross{} cross-domain pairs for YOLO11n, in three distinct ways.
+\item An evaluation of low-cost post-hoc remedies with deployment cost numbers, showing that 50 labeled target images reduce calibration error and false-alarm rates but not the loss of recall, and that source-side calibration does not help.
 \end{itemize}
 Code, split files, raw predictions, and the scripts that generate every table and figure from a single results file will be released.

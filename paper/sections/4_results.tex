@@ -2,7 +2,7 @@
 \label{sec:results}
 
 \subsection{Accuracy across domains}
-\Cref{tab:matrix} gives the full train/test matrix. In-domain, YOLO11n reaches a mean mAP@50 of \NanoMapInMean{} and YOLO11s \SmallMapInMean{}; across the six cross-domain pairs the means fall to \NanoMapCrossMean{} and \SmallMapCrossMean{}. The drop is uneven. \RESACCURACY{}
+\Cref{tab:matrix} gives the full train/test matrix. In-domain, YOLO11n reaches a mean mAP@50 of \NanoMapInMean{} and YOLO11s \SmallMapInMean{}; across the six cross-domain pairs the means fall to \NanoMapCrossMean{} and \SmallMapCrossMean{}. The drop is uneven. For YOLO11n, the only transfer that keeps accuracy is \HeadSrc{}$\rightarrow$\HeadTgt{} (\NanoTacoUavMap{} vs.\ \NanoTacoTacoMap{} in-domain). Every pair with ZeroWaste-f as source or target falls to between \NanoUavZwMap{} and \NanoZwTacoMap{}, which is consistent with its different label definition (paper counts as background) and dense clutter. UAVVaste-trained models also transfer poorly to TACO (\NanoUavTacoMap{}), where objects are much larger (median box side \TacoBoxSide{} vs.\ \UavBoxSide{} pixels).
 
 \begin{table*}[t]
 \centering
@@ -13,7 +13,7 @@
 \end{table*}
 
 \subsection{Calibration under shift}
-\Cref{tab:calibration} reports D-ECE before any recalibration. Averaged over pairs, cross-domain D-ECE is \NanoDeceRatio{}$\times$ the in-domain value for YOLO11n (\NanoDeceCrossMean{} vs.\ \NanoDeceInMean{}) and \SmallDeceRatio{}$\times$ for YOLO11s (\SmallDeceCrossMean{} vs.\ \SmallDeceInMean{}). \Cref{fig:acc_vs_cal} plots every pair in the accuracy--calibration plane. \RESCALIBRATION{}
+\Cref{tab:calibration} reports D-ECE before any recalibration. Averaged over pairs, cross-domain D-ECE is \NanoDeceRatio{}$\times$ the in-domain value for YOLO11n (\NanoDeceCrossMean{} vs.\ \NanoDeceInMean{}) and \SmallDeceRatio{}$\times$ for YOLO11s (\SmallDeceCrossMean{} vs.\ \SmallDeceInMean{}). \Cref{fig:acc_vs_cal} plots every pair in the accuracy--calibration plane. For YOLO11n every cross-domain D-ECE (\NanoZwUavDece{} to \NanoUavZwDece{}) exceeds every in-domain value (\NanoZwZwDece{} to \NanoUavUavDece{}). Good in-domain calibration does not predict good transfer: the ZeroWaste-f model is the best calibrated in-domain (\NanoZwZwDece{}) and reaches \NanoZwTacoDece{} on TACO.
 
 The clearest case is \HeadModel{} trained on \HeadSrc{} and tested on \HeadTgt{} (\cref{fig:teaser}). Its mAP@50 on \HeadTgt{} (\HeadCrossMap{}) matches its in-domain value (\HeadInMap{}), so an accuracy check at the new site would pass. Its D-ECE, however, rises from \HeadInDece{} to \HeadCrossDece{}, a \HeadDeceRatio{}-fold increase, because confidences on the new domain no longer track the probability that a detection is real.
 
@@ -33,7 +33,7 @@ The clearest case is \HeadModel{} trained on \HeadSrc{} and tested on \HeadTgt{}
 \end{figure}
 
 \subsection{Alert-threshold transfer}
-\Cref{tab:threshold} applies, for \HeadModel{}, the threshold that reached 90\% precision on source validation data to every test set. In-domain the rule works: precision on the unseen test set stays close to the target. Across domains (\cref{fig:threshold}), precision falls below 90\% in \NanoNCrossBelowTarget{} of \NanoNCross{} pairs, and false alarms rise from \NanoFaInMean{} to \NanoFaCrossMean{} per 100 images on average. \RESTHRESHOLD{}
+\Cref{tab:threshold} applies, for \HeadModel{}, the threshold that reached 90\% precision on source validation data to every test set. In-domain, precision on the unseen test set stays near the target. Across domains (\cref{fig:threshold}), precision falls below 90\% in \NanoNCrossBelowTarget{} of \NanoNCross{} pairs, and false alarms rise from \NanoFaInMean{} to \NanoFaCrossMean{} per 100 images on average. The average hides three distinct failure modes (\cref{tab:threshold}). \emph{Alarm floods}: the TACO model on ZeroWaste-f and the UAVVaste model on TACO and ZeroWaste-f keep raising alerts, at precisions of \NanoTacoZwPrec{}\%, \NanoUavTacoPrec{}\%, and \NanoUavZwPrec{}\% with \NanoTacoZwFa{} to \NanoUavTacoFa{} false alarms per 100 images. \emph{Silence}: the ZeroWaste-f model, whose threshold is high (\NanoZwZwThr{}), almost never fires on the other domains (recall \NanoZwTacoRec{}\% on TACO and \NanoZwUavRec{}\% on UAVVaste). \emph{Lost recall at preserved accuracy}, described next. Even in-domain the rule is only approximate: test precision ranges from \NanoPrecInMin{}\% to \NanoPrecInMax{}\% for a 90\% target.
 
 The failure is not always more false alarms. On \HeadSrc{}$\rightarrow$\HeadTgt{}, where accuracy is preserved, precision stays at \HeadCrossPrec{}\% but recall drops from \HeadInRec{}\% in-domain to \HeadCrossRec{}\%: the detector became underconfident, so the inherited threshold now suppresses \HeadRecDrop{}\% of the true detections it would have kept in-domain. A fixed threshold can therefore fail in either direction, and mAP alone does not reveal which one occurs.
 
@@ -52,7 +52,7 @@ The failure is not always more false alarms. On \HeadSrc{}$\rightarrow$\HeadTgt{
 \end{figure}
 
 \subsection{Recalibration}
-\Cref{tab:recal} averages the six cross-domain pairs for each recalibration strategy. \RESRECAL{}
+\Cref{tab:recal} averages the six cross-domain pairs for each recalibration strategy. Source-fit maps change D-ECE little (\NanoNoneDece{} without calibration, \NanoSrcTsDece{} with source TS, \NanoSrcLbDece{} with source box-logistic for YOLO11n) and leave the threshold outcome unchanged: \NanoNoneNMeet{} of \NanoNCross{} pairs meet the precision target in every source-side row. Target calibration with \NTargetImages{} images is effective on calibration: box-logistic calibration lowers mean cross-domain D-ECE to \NanoTgtLbDece{}, below the in-domain mean of \NanoDeceInMean{}. Re-selecting the threshold on those images cuts false alarms from \NanoNoneFa{} to \NanoTgtTsFa{} (TS) and \NanoTgtLbFa{} (box-logistic) per 100 images, but it does not create detections: mean F1 stays at \NanoTgtTsFone{}--\NanoTgtLbFone{}\% against \NanoNoneFone{}\% without recalibration. In about \NanoTgtTsNFlag{} (TS) and \NanoTgtLbNFlag{} (box-logistic) of the six pairs per draw, the target sample shows that no threshold reaches 90\% precision. Where the sample suggests the target is feasible, the estimate is optimistic: only \NanoTgtTsNMeet{} (TS) and \NanoTgtLbNMeet{} (box-logistic) of \NanoNCross{} pairs meet 90\% on the test set.
 
 \begin{table*}[t]
 \centering

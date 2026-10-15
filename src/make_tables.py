@@ -181,6 +181,9 @@ def table_threshold(res, M, model):
         out.append("\\midrule")
     out[-1] = "\\bottomrule"
     out.append("\\end{tabular}")
+    prec_in = [thr[s][s]["none"]["precision"] for s in DOMAINS if s in thr]
+    M.add(pct(min(prec_in)), model, "precInMin")
+    M.add(pct(max(prec_in)), model, "precInMax")
     M.add(str(n_below), model, "nCrossBelowTarget")
     M.add(str(len(precs_cross)), model, "nCross")
     valid = [p for p in precs_cross if p is not None and np.isfinite(p)]
