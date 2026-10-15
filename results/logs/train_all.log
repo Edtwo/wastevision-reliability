@@ -1,0 +1,13 @@
+2026-10-15 15:13:06 start yolo11n taco
+2026-10-15 15:20:46 end yolo11n taco exit=0 {"model": "yolo11n", "domain": "taco", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 0, "train_seconds": 451.7}
+2026-10-15 15:20:46 start yolo11n uavvaste
+2026-10-15 15:26:09 end yolo11n uavvaste exit=0 {"model": "yolo11n", "domain": "uavvaste", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 0, "train_seconds": 317.6}
+2026-10-15 15:26:09 start yolo11n zerowaste
+2026-10-15 15:49:03 end yolo11n zerowaste exit=0 {"model": "yolo11n", "domain": "zerowaste", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 0, "train_seconds": 1366.7}
+2026-10-15 15:49:03 start yolo11s taco
+2026-10-15 16:00:33 end yolo11s taco exit=0 {"model": "yolo11s", "domain": "taco", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 0, "train_seconds": 685.0}
+2026-10-15 16:00:33 start yolo11s uavvaste
+2026-10-15 16:13:55 end yolo11s uavvaste exit=0 {"model": "yolo11s", "domain": "uavvaste", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 0, "train_seconds": 797.2}
+2026-10-15 16:13:55 start yolo11s zerowaste
+2026-10-15 16:45:03 end yolo11s zerowaste exit=0 {"model": "yolo11s", "domain": "zerowaste", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 0, "train_seconds": 1860.9}
+2026-10-15 16:45:03 ALL DONE

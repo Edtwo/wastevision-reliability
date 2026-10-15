@@ -1,0 +1,13 @@
+2026-10-15 16:48:37 start yolo11n seed1 taco
+2026-10-15 16:52:02 end yolo11n seed1 taco exit=0 {"model": "yolo11n-seed1", "domain": "taco", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 1, "train_seconds": 200.5}
+2026-10-15 16:52:02 start yolo11n seed1 uavvaste
+2026-10-15 16:54:16 end yolo11n seed1 uavvaste exit=0 {"model": "yolo11n-seed1", "domain": "uavvaste", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 1, "train_seconds": 131.1}
+2026-10-15 16:54:16 start yolo11n seed1 zerowaste
+2026-10-15 17:12:19 end yolo11n seed1 zerowaste exit=0 {"model": "yolo11n-seed1", "domain": "zerowaste", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 1, "train_seconds": 1077.5}
+2026-10-15 17:12:20 start yolo11n seed2 taco
+2026-10-15 17:20:26 end yolo11n seed2 taco exit=0 {"model": "yolo11n-seed2", "domain": "taco", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 2, "train_seconds": 478.6}
+2026-10-15 17:20:26 start yolo11n seed2 uavvaste
+2026-10-15 17:26:29 end yolo11n seed2 uavvaste exit=0 {"model": "yolo11n-seed2", "domain": "uavvaste", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 2, "train_seconds": 356.1}
+2026-10-15 17:26:29 start yolo11n seed2 zerowaste
+2026-10-15 17:33:29 end yolo11n seed2 zerowaste exit=0 {"model": "yolo11n-seed2", "domain": "zerowaste", "epochs": 35, "batch": 32, "imgsz": 640, "seed": 2, "train_seconds": 413.3}
+2026-10-15 17:33:29 ALL DONE

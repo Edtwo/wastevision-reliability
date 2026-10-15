@@ -1,0 +1,4 @@
+YOLO11n summary (fused): 101 layers, 2,597,051 parameters, 0 gradients
+yolo11n {'params_m': 2.604883, 'gflops': 6.50816, 'latency_ms': 5.87320004706271, 'latency_e2e_ms': 8.903250010916963, 'peak_mem_mb': 65.4609375, 'throughput_b32_ips': 1254.3387386516956}
+YOLO11s summary (fused): 100 layers, 9,413,187 parameters, 0 gradients
+yolo11s {'params_m': 9.428179, 'gflops': 21.5484928, 'latency_ms': 5.587199993897229, 'latency_e2e_ms': 8.847499993862584, 'peak_mem_mb': 260.46044921875, 'throughput_b32_ips': 594.5242461556215}
