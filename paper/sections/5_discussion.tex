@@ -1,1 +1,14 @@
-\TODO{5 discussion}
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Validate the operating point, not only accuracy.}
+An acceptance test for a camera at a new site that checks only detection accuracy would miss the failures we observe on these datasets: on \HeadSrc{}$\rightarrow$\HeadTgt{} mAP@50 is unchanged while the inherited threshold loses most of its recall, and on pairs where accuracy drops the same threshold produces several times more false alarms than in-domain. Both failures are visible only at the operating point. A site acceptance test should therefore report precision and recall at the deployed threshold on labeled images from the new site.
+
+\paragraph{Calibrate at the target, with a small labeled set.}
+Recalibration fit on source data did not repair cross-domain behavior, and temperature scaling cannot by construction: a monotone map fit and thresholded on the same source data selects the same detections. The useful intervention was local. \NTargetImages{} labeled target images were enough to bring D-ECE close to in-domain levels and to re-select the threshold. \DISCRECAL{}
+
+\paragraph{Infeasibility is a result.}
+When the detector is weak on the new domain, no threshold delivers 90\% precision, and a small labeled sample reveals this before deployment (the Flag column of \cref{tab:recal}). For an alert system this changes the failure mode from silently flooding operators with false alarms, or silently missing events, to an explicit decision: retrain or fine-tune for that site, or accept a lower precision target. We suggest that dumping and littering alert systems, including entries to contests such as IWDD~\cite{bouwmans2026iwdd}, report precision at a fixed operating threshold on held-out sites in addition to threshold-free metrics.
+
+\paragraph{Model size.}
+\DISCSIZE{}

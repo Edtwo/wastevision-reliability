@@ -16,12 +16,14 @@ TXT=$(mktemp); pdftotext -layout "$PDF" "$TXT"
 PAGES=$(pdfinfo "$PDF" | awk '/^Pages:/{print $2}')
 REF_PAGE=""
 for p in $(seq 1 "$PAGES"); do
-  if pdftotext -f "$p" -l "$p" -layout "$PDF" - | grep -qE "^\s*References\s*$"; then REF_PAGE=$p; break; fi
+  if pdftotext -f "$p" -l "$p" "$PDF" - | grep -qE "^References\s*$"; then REF_PAGE=$p; break; fi
 done
 if [ -z "$REF_PAGE" ]; then fail "no References heading found (pages=$PAGES)";
 else
   # Content may share the References page; count it only if text precedes the heading there.
-  BEFORE=$(pdftotext -f "$REF_PAGE" -l "$REF_PAGE" -layout "$PDF" - | sed '/^\s*References\s*$/,$d' | grep -c '[A-Za-z]')
+  # (review-mode header lines and line-number ruler excluded)
+  BEFORE=$(pdftotext -f "$REF_PAGE" -l "$REF_PAGE" "$PDF" - | sed '/^References\s*$/,$d' \
+    | grep -vE "WACV|CONFIDENTIAL|Track|^#|^\s*[0-9]+\s*$" | grep -c '[A-Za-z]')
   MAIN=$((REF_PAGE - 1)); [ "$BEFORE" -gt 3 ] && MAIN=$REF_PAGE
   if [ "$MAIN" -le 8 ]; then pass "main content spans $MAIN page(s) (total $PAGES, references start p.$REF_PAGE)";
   else fail "main content spans $MAIN pages (>8)"; fi

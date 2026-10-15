@@ -33,7 +33,7 @@ The clearest case is \HeadModel{} trained on \HeadSrc{} and tested on \HeadTgt{}
 \end{figure}
 
 \subsection{Alert-threshold transfer}
-\Cref{tab:threshold} applies, for \HeadModel{}, the threshold that reached 90\% precision on source validation data to every test set. In-domain the rule works: precision on the unseen test set stays close to the target. Across domains, precision falls below 90\% in \NanoNCrossBelowTarget{} of \NanoNCross{} pairs, and false alarms rise from \NanoFaInMean{} to \NanoFaCrossMean{} per 100 images on average. \RESTHRESHOLD{}
+\Cref{tab:threshold} applies, for \HeadModel{}, the threshold that reached 90\% precision on source validation data to every test set. In-domain the rule works: precision on the unseen test set stays close to the target. Across domains (\cref{fig:threshold}), precision falls below 90\% in \NanoNCrossBelowTarget{} of \NanoNCross{} pairs, and false alarms rise from \NanoFaInMean{} to \NanoFaCrossMean{} per 100 images on average. \RESTHRESHOLD{}
 
 The failure is not always more false alarms. On \HeadSrc{}$\rightarrow$\HeadTgt{}, where accuracy is preserved, precision stays at \HeadCrossPrec{}\% but recall drops from \HeadInRec{}\% in-domain to \HeadCrossRec{}\%: the detector became underconfident, so the inherited threshold now suppresses \HeadRecDrop{}\% of the true detections it would have kept in-domain. A fixed threshold can therefore fail in either direction, and mAP alone does not reveal which one occurs.
 
