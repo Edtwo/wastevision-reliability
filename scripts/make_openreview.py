@@ -32,12 +32,17 @@ def main():
     abstract = re.sub(r"\\(begin|end)\{abstract\}", "", abstract).strip()
     abstract = re.sub(r"(?<!\\)%.*", "", abstract)
     abstract = " ".join(abstract.split())
+    # Plain-text form for the OpenReview field (no TeX escapes; contains no math).
+    abstract = abstract.replace("vs.\\ ", "vs. ").replace("\\%", "%").replace("~", " ")
     tpl = open(os.path.join(ROOT, "paper", "openreview_template.md"), encoding="utf-8").read()
     out = expand(tpl.replace("<<ABSTRACT>>", abstract), m)
     words = len(re.sub(r"\\[a-z]+|[{}$~]", " ", expand(abstract, m)).split())
     out = out.replace("<<ABSTRACT_WORDS>>", str(words))
     open(os.path.join(ROOT, "OPENREVIEW.md"), "w", encoding="utf-8").write(out)
     print(f"OPENREVIEW.md written; abstract {words} words")
+    tpl = open(os.path.join(ROOT, "paper", "results_summary_template.md"), encoding="utf-8").read()
+    open(os.path.join(ROOT, "RESULTS_SUMMARY.md"), "w", encoding="utf-8").write(expand(tpl, m))
+    print("RESULTS_SUMMARY.md written")
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ waste detection, calibration, domain shift, detection expected calibration error
 ## TL;DR
 On three public waste domains, an edge detector's alert threshold tuned for 90% precision does not transfer to a new domain even when mAP is unchanged, and 50 labeled target images are enough to recalibrate it or to show that the target precision is unreachable.
 
-## Abstract (<<ABSTRACT_WORDS>> words, TeX-safe; identical to the paper)
+## Abstract (<<ABSTRACT_WORDS>> words; plain text with no TeX commands, same wording as the paper)
 <<ABSTRACT>>
 
 ## Other form fields

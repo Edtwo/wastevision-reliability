@@ -16,13 +16,13 @@ TXT=$(mktemp); pdftotext -layout "$PDF" "$TXT"
 PAGES=$(pdfinfo "$PDF" | awk '/^Pages:/{print $2}')
 REF_PAGE=""
 for p in $(seq 1 "$PAGES"); do
-  if pdftotext -f "$p" -l "$p" "$PDF" - | grep -qE "^References"; then REF_PAGE=$p; break; fi
+  if pdftotext -f "$p" -l "$p" "$PDF" - | grep -qE "^([0-9]+ )?References[[:space:]]*$"; then REF_PAGE=$p; break; fi
 done
 if [ -z "$REF_PAGE" ]; then fail "no References heading found (pages=$PAGES)";
 else
   # Content may share the References page; count it only if text precedes the heading there.
   # (review-mode header lines and line-number ruler excluded)
-  BEFORE=$(pdftotext -f "$REF_PAGE" -l "$REF_PAGE" "$PDF" - | sed '/^References/,$d' \
+  BEFORE=$(pdftotext -f "$REF_PAGE" -l "$REF_PAGE" "$PDF" - | sed -E '/^([0-9]+ )?References[[:space:]]*$/,$d' \
     | grep -vE "WACV|CONFIDENTIAL|Track|^#|^\s*[0-9]+\s*$" | grep -c '[A-Za-z]')
   MAIN=$((REF_PAGE - 1)); [ "$BEFORE" -gt 3 ] && MAIN=$REF_PAGE
   if [ "$MAIN" -le 8 ]; then pass "main content spans $MAIN page(s) (total $PAGES, references start p.$REF_PAGE)";
@@ -42,6 +42,7 @@ if [ -z "$GH" ]; then pass "no GitHub usernames"; else fail "GitHub links:"; ech
 if grep -qiE "undefined (reference|citation)|There were undefined|Citation .* undefined|Reference .* undefined" "$LOG"; then
   fail "undefined references/citations in $LOG"; grep -iE "undefined" "$LOG" | sort -u | head
 else pass "no undefined references or citations"; fi
+if grep -q "^!" "$LOG"; then fail "LaTeX errors in $LOG"; grep -A2 "^!" "$LOG" | head; else pass "no LaTeX errors"; fi
 if grep -q "??" "$TXT"; then fail "'??' appears in PDF text"; else pass "no '??' in PDF"; fi
 if grep -q "TODO\|\\\\TODO\|INTROFINDINGS\|CONTRIB" "$TXT" paper/sections/*.tex; then fail "TODO / placeholder text remains"; grep -n "TODO\|INTROFINDINGS\|CONTRIB" paper/sections/*.tex | head; else pass "no placeholders"; fi
 
