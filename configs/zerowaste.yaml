@@ -1,0 +1,6 @@
+path: C:\Users\johna\Documents\wastevision\data\yolo\zerowaste
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: waste
