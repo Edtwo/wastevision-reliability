@@ -65,9 +65,10 @@ The failure is not always more false alarms. On \HeadSrc{}$\rightarrow$\HeadTgt{
 \subsection{Deployment cost}
 \Cref{tab:cost} lists the cost of both detectors on a \GpuName{}. YOLO11s has \RatioParams{}$\times$ the parameters and \RatioGflops{}$\times$ the FLOPs of YOLO11n, runs at \RatioThroughput{}$\times$ lower batch throughput (\SmallThroughput{} vs.\ \NanoThroughput{} images/s), and needs \RatioMem{}$\times$ the peak memory. At batch size 1 both networks take about the same time on this GPU (\NanoLatency{} and \SmallLatency{} ms), because kernel-launch overhead rather than arithmetic dominates; on compute-bound embedded hardware the throughput ratio is likely the more relevant indicator. For this cost, YOLO11s gives similar in-domain accuracy (\SmallMapInMean{} vs.\ \NanoMapInMean{} mean mAP@50) and no gain across domains (\SmallMapCrossMean{} vs.\ \NanoMapCrossMean{}).
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
 \caption{Cost at 640$\times$640, FP32. Lat.: network latency at batch 1; E2E: Ultralytics predictor including preprocessing and NMS; img/s at batch 32; Mem.: peak allocated GPU memory at batch 1. mAP@50 (\%) averaged over in-domain and cross-domain pairs.}
 \label{tab:cost}
-\resizebox{\columnwidth}{!}{\input{tables/tab_cost}}
-\end{table}
+\small
+\input{tables/tab_cost}
+\end{table*}
