@@ -62,7 +62,7 @@ def fig_reliability(res, out):
         ax.grid(axis="y", color=GRID, lw=0.5)
         ax.set_axisbelow(True)
     axes[0].set_ylabel("Precision")
-    axes[1].legend(loc="upper left", fontsize=6.5, handlelength=1.2)
+    axes[0].legend(loc="upper left", fontsize=6.5, handlelength=1.2)
     fig.tight_layout(pad=0.3, w_pad=0.6)
     fig.savefig(os.path.join(out, "fig_reliability.pdf"), bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
